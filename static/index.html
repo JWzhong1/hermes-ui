@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
+  <title>Hermes</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+</head>
+<body>
+  <div id="app">
+
+    <!-- Sidebar -->
+    <nav id="sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-icon">
+          <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+            <circle cx="14" cy="14" r="13" stroke="currentColor" stroke-width="1.5"/>
+            <path d="M9 14L13 10L17 14L13 18Z" fill="currentColor" opacity="0.6"/>
+            <path d="M14 9L18 13L14 17L10 13Z" fill="currentColor" opacity="0.3"/>
+          </svg>
+        </div>
+        <span class="brand-name">Hermes</span>
+      </div>
+
+      <div class="sidebar-section">
+        <button class="sidebar-btn active" data-view="chat" onclick="switchView('chat')">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/>
+          </svg>
+          Chat
+        </button>
+        <button class="sidebar-btn" data-view="skills" onclick="switchView('skills')">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26"/>
+          </svg>
+          Skills
+        </button>
+        <button class="sidebar-btn" data-view="settings" onclick="switchView('settings')">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/>
+          </svg>
+          Settings
+        </button>
+      </div>
+
+      <div class="sidebar-footer">
+        <div class="status-dot" id="status-dot"></div>
+        <span class="status-text" id="status-text">Connecting...</span>
+      </div>
+    </nav>
+
+    <!-- Main content -->
+    <main id="main">
+
+      <!-- Chat view -->
+      <div id="view-chat" class="view active">
+        <div id="messages">
+          <div class="welcome-screen">
+            <div class="welcome-icon">
+              <svg width="48" height="48" viewBox="0 0 48 48" fill="none">
+                <circle cx="24" cy="24" r="23" stroke="var(--accent)" stroke-width="1"/>
+                <path d="M16 24L22 18L28 24L22 30Z" fill="var(--accent)" opacity="0.4"/>
+                <path d="M24 16L30 22L24 28L18 22Z" fill="var(--accent)" opacity="0.2"/>
+              </svg>
+            </div>
+            <h1 class="welcome-title">Hermes</h1>
+            <p class="welcome-subtitle">Your AI assistant, ready to help.</p>
+            <div class="welcome-suggestions">
+              <button class="suggestion-btn" onclick="useSuggestion('What can you help me with?')">
+                What can you help me with?
+              </button>
+              <button class="suggestion-btn" onclick="useSuggestion('Show me your available skills')">
+                Show me your available skills
+              </button>
+              <button class="suggestion-btn" onclick="useSuggestion('Write a Python script to analyze data')">
+                Write a Python script
+              </button>
+              <button class="suggestion-btn" onclick="useSuggestion('Search the web for latest AI news')">
+                Search the web
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div id="input-area">
+          <div class="input-container">
+            <textarea id="input" placeholder="Message Hermes..." rows="1" 
+                      onkeydown="handleKeyDown(event)" oninput="autoResize(this)"></textarea>
+            <button id="send-btn" onclick="sendMessage()" disabled>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M22 2L11 13M22 2L15 22L11 13M11 13L2 9"/>
+              </svg>
+            </button>
+          </div>
+          <div class="input-hint">Press Enter to send · Shift+Enter for new line</div>
+        </div>
+      </div>
+
+      <!-- Skills view -->
+      <div id="view-skills" class="view">
+        <div class="view-header">
+          <h2>Skills</h2>
+          <p>Available capabilities and tools</p>
+        </div>
+        <div id="skills-grid" class="skills-grid">
+        </div>
+      </div>
+
+      <!-- Settings view -->
+      <div id="view-settings" class="view">
+        <div class="view-header">
+          <h2>Settings</h2>
+          <p>Configure Hermes behavior — same config as your CLI</p>
+        </div>
+        <div class="settings-list">
+
+          <!-- Connection Status -->
+          <div class="setting-section">
+            <div class="setting-section-title">Connection</div>
+            <div class="setting-item" id="connection-status-item">
+              <div class="setting-label">
+                Status
+                <span class="setting-hint" id="connection-hint"></span>
+              </div>
+              <div class="setting-value" id="connection-status">Loading...</div>
+            </div>
+          </div>
+
+          <!-- Provider Config -->
+          <div class="setting-section">
+            <div class="setting-section-title">Provider</div>
+            <div class="setting-item">
+              <div class="setting-label">Provider</div>
+              <select id="setting-provider" class="setting-control" onchange="onProviderChange()">
+                <option value="custom">Custom (OpenAI-compatible)</option>
+                <option value="openrouter">OpenRouter</option>
+                <option value="anthropic">Anthropic</option>
+                <option value="openai">OpenAI</option>
+                <option value="gemini">Google Gemini</option>
+                <option value="zai">Z.AI / GLM</option>
+                <option value="kimi-coding">Kimi</option>
+                <option value="minimax">MiniMax</option>
+                <option value="ollama">Ollama (local)</option>
+              </select>
+            </div>
+            <div class="setting-item">
+              <div class="setting-label">Model</div>
+              <input type="text" id="setting-model" class="setting-control" placeholder="e.g. glm-5.1">
+            </div>
+            <div class="setting-item">
+              <div class="setting-label">Base URL</div>
+              <input type="text" id="setting-baseurl" class="setting-control" placeholder="https://api.openai.com/v1">
+            </div>
+            <div class="setting-item">
+              <div class="setting-label">
+                API Key
+                <span class="setting-hint" id="apikey-hint"></span>
+              </div>
+              <div class="api-key-input-group">
+                <input type="password" id="setting-apikey" class="setting-control" placeholder="sk-...">
+                <button class="toggle-visibility-btn" onclick="toggleApiKeyVisibility()" title="Show/hide">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                    <circle cx="12" cy="12" r="3"/>
+                  </svg>
+                </button>
+              </div>
+            </div>
+            <div class="setting-actions">
+              <button class="btn-primary" onclick="saveConfig()">Save Configuration</button>
+              <button class="btn-secondary" onclick="testConnection()">Test Connection</button>
+            </div>
+          </div>
+
+          <!-- Appearance -->
+          <div class="setting-section">
+            <div class="setting-section-title">Appearance</div>
+            <div class="setting-item">
+              <div class="setting-label">Theme</div>
+              <div class="setting-toggle-group">
+                <button class="toggle-btn active" onclick="setTheme('dark')">Dark</button>
+                <button class="toggle-btn" onclick="setTheme('light')">Light</button>
+              </div>
+            </div>
+            <div class="setting-item">
+              <div class="setting-label">Streaming</div>
+              <div class="toggle-switch" id="toggle-streaming" onclick="toggleSwitch(this)">
+                <div class="toggle-knob"></div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
